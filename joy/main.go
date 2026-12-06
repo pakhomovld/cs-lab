@@ -162,6 +162,26 @@ func evalPNR(head *Node) []any {
 	var d *Node
 	var aInt, bInt int
 
+	dict := map[string]*Node{
+		"+":      nil,
+		"-":      nil,
+		"/":      nil,
+		"*":      nil,
+		"neg":    nil,
+		"swap":   nil,
+		"first":  nil,
+		"rest":   nil,
+		"dup":    nil,
+		"cons":   nil,
+		"true":   nil,
+		"false":  nil,
+		"if":     nil,
+		"empty":  nil,
+		"rot":    nil,
+		"define": nil,
+		"drop":   nil,
+	}
+
 	step := 1
 
 	for curr := head; curr != nil; {
@@ -277,15 +297,41 @@ func evalPNR(head *Node) []any {
 					fmt.Printf(" (type: %T)\n", a)
 					os.Exit(1)
 				}
+				// stack = append(stack, a) // поправил тут, мы брали со списка для проверки на empty, но не возвращали обратно, сам empty ведь не должен откусывать
 				if list == nil {
 					stack = append(stack, "true")
 				} else {
 					stack = append(stack, "false")
 				}
 				curr = curr.Next
+			case "define":
+				d, stack = take_1_non_empty_list(stack)
+				name, ok := d.Val.(string)
+				if !ok {
+					fmt.Println("Error: name should be string")
+					os.Exit(1)
+				}
+				if d.Next != nil {
+					if _, ok := dict[name]; ok {
+						fmt.Println("Error: variable name incorrect(reserved)")
+						os.Exit(1)
+					}
+				} else {
+					fmt.Println("Error: funcation can't be only name")
+					os.Exit(1)
+				}
+				dict[name] = d.Next
+				curr = curr.Next
+			case "drop":
+				a, stack = take_1_element(stack)
+				curr = curr.Next
 			default:
-				fmt.Printf("Error: unknown command %q\n", v)
-				os.Exit(1)
+				if body, ok := dict[v]; !ok {
+					fmt.Printf("Error: unknown command %q\n", v)
+					os.Exit(1)
+				} else {
+					curr = concat_recursion(body, curr.Next)
+				}
 			}
 		}
 
@@ -326,13 +372,14 @@ func groupTokens(tokens []any) []any {
 	stack = append(stack, []any{})
 
 	for _, token := range tokens {
-		if token == "[" {
+		switch token {
+		case "[":
 			stack = append(stack, []any{})
-		} else if token == "]" {
+		case "]":
 			subarr := stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
 			stack[len(stack)-1] = append(stack[len(stack)-1], subarr)
-		} else {
+		default:
 			stack[len(stack)-1] = append(stack[len(stack)-1], token)
 		}
 
@@ -429,41 +476,26 @@ func main() {
 
 // true [1 2 +] [3 4 *] if
 //
-// RL wrap поставить через brew
-
-// разобраться с
-// $ go run main.go
-// Enter expression: [1] empty [false] [rest empty] if
-// [1] empty [false] [rest empty] if
-// step 1 (element: [1])
-//   stack:    empty
-//   remainder: empty [false] [rest empty] if
-// step 2 (element: empty)
-//   stack:    [1]
-//   remainder: [false] [rest empty] if
-// &{1 <nil>}
-// &{1 <nil>}
-// step 3 (element: [false])
-//   stack:    false
-//   remainder: [rest empty] if
-// step 4 (element: [rest empty])
-//   stack:    false [false]
-//   remainder: if
-// step 5 (element: if)
-//   stack:    false [false] [rest empty]
-//   remainder: empty
-
-// false &{false <nil>} &{rest 0xee25f36060}
-// step 6 (element: rest)
-//   stack:    empty
-//   remainder: empty
-// Less than 1 element on stack
-// exit status 1
+// RL wrap поставить через brew - done
 
 // HW сделать создание новых функций
 // [sq dup *] define -> сохраняется в словарь
 // 3 sq
-// если получится
+// если получится это сделать, дальше:
 // закодировать функцию которая считает длину списка(define) - функция разложится на мелкие операции(как выполняется рекурсия в реальном времени)
 
-// лимит на этом языке - закодировать quick_sort
+// лимит на этом языке сделаем для себя - закодировать quick_sort
+
+// list len - 		   [len dup empty [drop 0] [rest len 1 +] if] define [1 2 3] len
+// list last element - [last dup rest empty [first] [rest last] if] define [1 2 3] last
+// HW
+// 1. Добавить считывание программы из файла (для запуска множества функций)
+// 2. Название файла берется из аргументов командной строки
+// 3. Функции добавить:
+// 1. сумма элементов списка
+// 2. возврат элемента по номеру(num, [1 2 3] - подумать, от порядка может зависеть определение функции, посмотреть как удобнее)
+// 3. Удалить последний элемент списка [1 2 3]
+// удалять элементы, а потои их склеивать через cons, так чтобы последний элемент не попал в эту "склейку"
+
+// сделать функцию stop(базовый набор): останавливать программу, должен застыть на том моменте где я вставил stop
+// таким образом можно запускать условие с базовой веткой stop и смореть в момент выполнения на стек -> дописывать функцию дальше исходя из stop
