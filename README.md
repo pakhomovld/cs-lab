@@ -7,6 +7,13 @@ different ways of thinking and learn from the errors along the way.
 These are lesson notes, experiments, and drafts. Most examples use inputs defined
 in the source file; there is no single application entry point.
 
+## What I'm learning now
+
+I'm moving into **low-level programming**. My next project is a small CPU emulator
+in JavaScript to explore how assembly instructions work with registers and memory.
+
+I wrapped up the [Joy project](#joy) by writing [quicksort in Joy](joy/main.joy).
+
 ## Quick start
 
 Run commands from the repository root. You only need the tools for the language
@@ -19,7 +26,7 @@ you want to use:
 ```sh
 python3 sorting/python/selection_sort.py
 go run ./sorting/go/selection_sort
-printf '%s\n' '3 2 + 4 *' | go run ./joy
+go run ./joy joy/main.joy
 ```
 
 ## Structure
@@ -91,7 +98,7 @@ build/            # Local compiled output (ignored by Git)
 | --- | --- |
 | Bubble sort and gnome sort | [Python](sorting/python/bubble_sort.py), [Go](sorting/go/bubble_sort/main.go) |
 | Merge sort | [Go](sorting/go/merge_sort/main.go) |
-| Quicksort | [Python](sorting/python/quick_sort.py) |
+| Quicksort | [Python](sorting/python/quick_sort.py), [Joy](joy/main.joy) |
 | Selection sort | [Python](sorting/python/selection_sort.py), [Go](sorting/go/selection_sort/main.go) |
 
 ### Strings
@@ -114,11 +121,17 @@ build/            # Local compiled output (ignored by Git)
 
 ### Joy
 
-The [Joy evaluator](joy/main.go) reads one line of reverse Polish notation
-and stores the program as a linked list. From the repository root, run
-`go run ./joy`, enter an expression, and press Enter. Before executing each
-item, Joy prints the item, the current stack (top on the right), and the rest
-of the program. The last line of a successful run shows the final stack.
+The [Joy evaluator](joy/main.go) reads a source file in reverse Polish notation
+and stores the program as a linked list. The project's final exercise is
+[quicksort written in Joy](joy/main.joy). Run it from the repository root:
+
+```sh
+go run ./joy joy/main.joy
+```
+
+Before executing each item, the evaluator prints the item, the current stack
+(top on the right), and the rest of the program. The last line shows the final
+stack.
 
 Integers, the booleans `true` and `false`, and lists go onto the stack as
 values. Square brackets group a list, which can contain other lists.
@@ -166,7 +179,7 @@ go run ./sorting/go/selection_sort
 go run ./recursion/go/factorial
 go run ./recursion/go/fibonacci
 go run ./linked_lists/go
-go run ./joy
+go run ./joy joy/main.joy
 go run ./game_of_life
 ```
 
@@ -188,7 +201,7 @@ To keep a runnable binary, choose a path under `build/` explicitly:
 ```sh
 mkdir -p build
 go build -o build/joy ./joy
-./build/joy
+./build/joy joy/main.joy
 ```
 
 **C** — requires a C compiler. Put compiled programs in `build/`, which Git ignores:

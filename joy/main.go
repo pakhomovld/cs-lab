@@ -165,6 +165,8 @@ func evalPNR(head *Node) []any {
 		"/":      nil,
 		"*":      nil,
 		"=":      nil,
+		">":      nil,
+		"<":      nil,
 		"neg":    nil,
 		"swap":   nil,
 		"first":  nil,
@@ -226,6 +228,22 @@ func evalPNR(head *Node) []any {
 			case "=":
 				aInt, bInt, stack = take_2_ints(stack)
 				if aInt == bInt {
+					stack = append(stack, "true")
+				} else {
+					stack = append(stack, "false")
+				}
+				curr = curr.Next
+			case ">":
+				aInt, bInt, stack = take_2_ints(stack)
+				if aInt > bInt {
+					stack = append(stack, "true")
+				} else {
+					stack = append(stack, "false")
+				}
+				curr = curr.Next
+			case "<":
+				aInt, bInt, stack = take_2_ints(stack)
+				if aInt < bInt {
 					stack = append(stack, "true")
 				} else {
 					stack = append(stack, "false")
