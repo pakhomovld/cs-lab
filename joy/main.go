@@ -1,13 +1,10 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"strconv"
 )
-
-// [[1 2 3] * [1 2 2]]
 
 type Node struct {
 	Val  any
@@ -167,6 +164,7 @@ func evalPNR(head *Node) []any {
 		"-":      nil,
 		"/":      nil,
 		"*":      nil,
+		"=":      nil,
 		"neg":    nil,
 		"swap":   nil,
 		"first":  nil,
@@ -180,6 +178,7 @@ func evalPNR(head *Node) []any {
 		"rot":    nil,
 		"define": nil,
 		"drop":   nil,
+		"stop":   nil,
 	}
 
 	step := 1
@@ -223,6 +222,14 @@ func evalPNR(head *Node) []any {
 			case "-":
 				aInt, bInt, stack = take_2_ints(stack)
 				stack = append(stack, aInt-bInt)
+				curr = curr.Next
+			case "=":
+				aInt, bInt, stack = take_2_ints(stack)
+				if aInt == bInt {
+					stack = append(stack, "true")
+				} else {
+					stack = append(stack, "false")
+				}
 				curr = curr.Next
 			case "*":
 				aInt, bInt, stack = take_2_ints(stack)
@@ -297,7 +304,6 @@ func evalPNR(head *Node) []any {
 					fmt.Printf(" (type: %T)\n", a)
 					os.Exit(1)
 				}
-				// stack = append(stack, a) // поправил тут, мы брали со списка для проверки на empty, но не возвращали обратно, сам empty ведь не должен откусывать
 				if list == nil {
 					stack = append(stack, "true")
 				} else {
@@ -325,6 +331,12 @@ func evalPNR(head *Node) []any {
 			case "drop":
 				a, stack = take_1_element(stack)
 				curr = curr.Next
+			case "stop":
+				fmt.Println("Program stopped")
+				os.Exit(0)
+			case "i":
+				a, stack = take_1_element(stack)
+				curr = concat_recursion(a.(*Node), curr.Next)
 			default:
 				if body, ok := dict[v]; !ok {
 					fmt.Printf("Error: unknown command %q\n", v)
@@ -412,25 +424,34 @@ func isValid(s string) bool {
 }
 
 func main() {
-	fmt.Print("Enter expression: ")
-	scanner := bufio.NewScanner(os.Stdin)
-	if scanner.Scan() {
-		input := scanner.Text()
-		if !isValid(input) {
-			fmt.Println("invalid brackets")
-			return
-		}
-		tokens := split(input)
-		group := groupTokens(tokens)
-		head := convert(group)
 
-		print_list(head)
-		fmt.Println()
-
-		result := evalPNR(head)
-		print_array(result)
-		fmt.Println()
+	if len(os.Args) < 2 {
+		fmt.Println("Usage: go run main.go <path_to_file>")
+		os.Exit(1)
 	}
+	filePath := os.Args[1]
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		fmt.Printf("Cant open %s: %v\n", filePath, err)
+		os.Exit(1)
+	}
+
+	sourceCode := string(data)
+
+	if !isValid(sourceCode) {
+		fmt.Println("invalid brackets")
+		return
+	}
+	tokens := split(sourceCode)
+	group := groupTokens(tokens)
+	head := convert(group)
+
+	print_list(head)
+	fmt.Println()
+
+	result := evalPNR(head)
+	print_array(result)
+	fmt.Println()
 
 }
 
@@ -478,7 +499,7 @@ func main() {
 //
 // RL wrap поставить через brew - done
 
-// HW сделать создание новых функций
+// HW 5: сделать создание новых функций
 // [sq dup *] define -> сохраняется в словарь
 // 3 sq
 // если получится это сделать, дальше:
@@ -488,14 +509,18 @@ func main() {
 
 // list len - 		   [len dup empty [drop 0] [rest len 1 +] if] define [1 2 3] len
 // list last element - [last dup rest empty [first] [rest last] if] define [1 2 3] last
-// HW
-// 1. Добавить считывание программы из файла (для запуска множества функций)
+
+// HW 6:
+// 1. Добавить считывание программы из файла (для запуска множества функций) - done
 // 2. Название файла берется из аргументов командной строки
 // 3. Функции добавить:
-// 1. сумма элементов списка
-// 2. возврат элемента по номеру(num, [1 2 3] - подумать, от порядка может зависеть определение функции, посмотреть как удобнее)
+// 1. сумма элементов списка - done
+// 2. возврат элемента по номеру(num, [1 2 3] - подумать, от порядка может зависеть определение функции, посмотреть как удобнее) - done
 // 3. Удалить последний элемент списка [1 2 3]
 // удалять элементы, а потои их склеивать через cons, так чтобы последний элемент не попал в эту "склейку"
 
 // сделать функцию stop(базовый набор): останавливать программу, должен застыть на том моменте где я вставил stop
 // таким образом можно запускать условие с базовой веткой stop и смореть в момент выполнения на стек -> дописывать функцию дальше исходя из stop
+
+// HW в питоне надо проработать тему функций высшего порядка(lambda)
+// сделать функцию filter на joy

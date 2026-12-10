@@ -1,0 +1,17 @@
+[sq dup *] define
+[uncons dup first swap rest] define
+[len dup empty [drop 0] [rest len 1 +] if] define
+[last dup rest empty [first] [rest last] if] define
+[drop_2 swap drop] define
+[sum dup empty [drop 0] [uncons sum +] if] define
+[rev_3 swap rot] define
+[nth dup 0 = [drop first] [1 - swap rest swap nth] if] define 
+[del_last dup rest empty [drop []] [uncons del_last cons] if] define 
+
+[map dup empty [drop_2] [uncons rev_3 dup rot swap i rev_3 map cons] if] define
+[2 *] [1 2 3] map
+1 2 3 rev_3
+
+
+
+
