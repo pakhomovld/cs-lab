@@ -1,10 +1,10 @@
 # Local agent instructions
 CLAUDE.md
 
-# Compiled binaries
+# Go and C build output
 /build/
 /main
-/programming_class
+/cs-lab
 a.out
 *.o
 *.exe
@@ -13,8 +13,21 @@ a.out
 
 # Python
 __pycache__/
-*.py[cod]
+*.pyc
+*.pyo
+*.pyd
 .venv/
+.pytest_cache/
+
+# Racket
+compiled/
+
+# Node.js
+node_modules/
+
+# Editors
+.idea/
+.vscode/
 
 # macOS
 .DS_Store
