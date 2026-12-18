@@ -98,6 +98,14 @@ function int_to_bin (num) {
     
 }
 
+function bin_subtr (a,b) {
+    let sub = [...b].map((item) => item == "0" ? "1" : "0").join('')
+
+    let one = "0".repeat(sub.length - 1) + "1"
+
+    return sum(a,sum(sub, one))
+}
+
 // 375 = 5 * 1 + 7 * 10 + 3 * 100
 //       5 * 10^0 + 7 * 10^1 + 3 * 10^2 
 
@@ -105,17 +113,48 @@ function int_to_bin (num) {
 // 2 = 
 // (5 * 10^0) / 10 + (7 * 10^0) + (3 * 10^1)
 // Math.trunc(7 / 2)
-const d = 123
-console.log(int_to_bin(d))
+// const d = 123
+// console.log(int_to_bin(d))
 
-const c = "1111011"
-console.log(bin_to_int(c))
+// const c = "1111011"
+// console.log(bin_to_int(c))
 
-// const a = "1111"
-// const b = "0001"
+const a = "1111"
+const b = "0111"
+console.log(bin_subtr(a,b))
 // console.log(sum(a,b))
 // console.log(multiply(a,b))
 
 // отладить печать строки - done
 // HW написать функцию которая делает перемножение также в столбик (для этого необходимо сложение) - done
 // HW посмотреть видео о том что такое дополнительный код (представление отриц чисел в двоичном коде)
+
+// 373 - 185 
+// 999 - 185
+//  999
+// -185
+//  814 - nines complement
+// 814 + 1 = 815 - tens complement
+// 815 + 373 = 188 - 1 вышла за "сетку" 
+
+// 373 - 185 = 
+// 373 - 185 + 1000 - 1000
+// 373 - 185 + 999 + 1 - 1000
+// 373 + 999 - 185 + 1 - 1000
+// 373 + 815 - 1000
+// 1188 - 1000 = 188
+
+// 1110 - 0101
+// 1111 - 0101
+
+//  1111
+// -0101
+// =1010 + 1 = 1011
+// 1110 + 1011 = 
+
+//  1110
+// +1011
+// =1001 - 1 в начале за границей, убираем ее
+
+// Dijkstra "toilets" - объяснит почему map лучше for
+// mathematics for programming computers: прочитать страницы 34-36 раздел the complement method
