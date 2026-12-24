@@ -1,10 +1,14 @@
 #include <stdio.h>
 
-unsigned int num = 4294967295;
+// unsigned int num = 4294967295;
+int num = 2147483647;
 
 int main () {
-    printf("%u\n", num);
+    // point: printf("%u\n", num);
     num = num + 1;
-    printf("%u\n", num);
+    printf("%d\n", num);
+    // goto point;
 }
+
+
 

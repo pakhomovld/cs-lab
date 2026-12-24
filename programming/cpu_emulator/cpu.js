@@ -86,6 +86,17 @@ function bin_to_int (num) {
     return result
 }
 
+function bin_to_signint (num) {
+    if (num[0] == 0) {
+        return bin_to_int(num)
+    }
+
+    let mod = twos_complement(num)
+    let result = bin_to_int(mod)
+    return -result
+
+}
+
 function int_to_bin (num) {
     let result = ""
     
@@ -98,12 +109,16 @@ function int_to_bin (num) {
     
 }
 
-function bin_subtr (a,b) {
-    let sub = [...b].map((item) => item == "0" ? "1" : "0").join('')
+function twos_complement(num) {
+    let sub = [...num].map((item) => item == "0" ? "1" : "0").join('')
 
     let one = "0".repeat(sub.length - 1) + "1"
 
-    return sum(a,sum(sub, one))
+    return sum(sub, one)
+}
+
+function bin_subtr (a,b) {
+    return sum(a,twos_complement(b))
 }
 
 // 375 = 5 * 1 + 7 * 10 + 3 * 100
@@ -119,9 +134,12 @@ function bin_subtr (a,b) {
 // const c = "1111011"
 // console.log(bin_to_int(c))
 
-const a = "1111"
-const b = "0111"
-console.log(bin_subtr(a,b))
+const a = int_to_bin(425)
+const b = int_to_bin(491)
+const bin = (bin_subtr(a,b))
+console.log(bin_to_signint(bin))
+
+// console.log(bin_to_signint(bin))
 // console.log(sum(a,b))
 // console.log(multiply(a,b))
 
@@ -158,3 +176,21 @@ console.log(bin_subtr(a,b))
 
 // Dijkstra "toilets" - объяснит почему map лучше for
 // mathematics for programming computers: прочитать страницы 34-36 раздел the complement method
+
+// 425 - 491 + 1000 - 1000
+// 425 - 491 + 999 + 1 - 1000
+// 425 + 999 - 491 + 1 - 1000
+// 425 + 508 + 1 - 1000
+// 933 + 1 - 1000
+// 934 - 1000
+// 1000 = 999 + 1
+// 999 - 934 = -65 + 1 = -66
+
+// 00000000
+// 10000001 
+
+// почитать:
+// Компьютер Сетунь - работал на троичной системе счисления
+// manchester baby
+// HW вспомнить школьные алгоритмы деления в столбик, прочитать про аналог деления в столбик для двоичной системы
+// реализовать деление для двоичной системы
