@@ -76,6 +76,34 @@ function multiply (a,b) {
     return sum_rows
 }
 
+function divide (a,b) {
+    let result  = ""
+    let remainder = ""
+    let divisor = b
+
+    if (!divisor.includes("1")) {
+        return "division by zero"
+    }
+
+    for (let i = 0; i < a.length; i++) {
+        remainder = remainder + a[i]
+        
+        if (remainder.length > divisor.length) {
+            divisor = "0".repeat(remainder.length - divisor.length) + divisor
+        } else {
+            remainder = "0".repeat(divisor.length - remainder.length) + remainder
+        }
+        if (remainder >= divisor) {
+            remainder = bin_subtr(remainder, divisor)
+            result = result + "1"
+        } else {
+            result = result + "0"
+        }
+    }
+    return {result, remainder}
+}
+
+
 function bin_to_int (num) {
     let pow = 0
     let result = 0
@@ -121,6 +149,69 @@ function bin_subtr (a,b) {
     return sum(a,twos_complement(b))
 }
 
+// 16 bit = 4 bit operation; 2 bit address mode; 10 number
+
+const operations = {
+    "0000": "HALT", //halt execution
+    "0001": "LOAD", //load from memory
+    "0010": "STORE", //store to memory
+    "0011": "CALL", //branch to procedure
+    "0100": "BR", //unconditional branch
+    "0101": "BREQ", //branch if ac = 0
+    "0110": "BRGE", //branch if ac ⩾ 0
+    "0111": "BRLT", //branch if ac < 0
+    "1000": "ADD", //integer addition
+    "1001": "SUB", //integer subtraction
+    "1010": "MUL", //integer multiplicatio1011 DIV integer division
+}
+
+const ad_mode = {
+    "00": "", // direct
+    "01": "=", // immediate
+    "10": "$", // indexed
+    "11": "@", // indirect
+}
+
+function to_mnemonic(num) {
+    let command = num.slice(0,4)
+    let mode = num.slice(4,6)
+    let number = num.slice(6,17)
+
+    let result = ""
+
+    if (command in operations) {
+        result += operations[command] + " "
+    }
+    if (mode in ad_mode) {
+        result += ad_mode[mode] 
+    }
+    result += bin_to_int(number)
+
+    return result
+
+}
+
+function to_binary(num) {
+    let result = []
+    let regex = /\s*([A-Z]+)\s+([=$@]?)([0-9]+)/
+
+    result = "".join(num.match(regex)[1] + " " + num.match(regex)[2] + num.match(regex)[3])
+    return result
+
+}
+
+const instruction = " ADD  =333"
+console.log(to_binary(instruction))
+
+
+
+// const binnum = "1000010100110101"
+// console.log(to_mnemonic(binnum))
+
+// spaces, command(upper), space, (ad_mode(3 symbols), num)
+
+
+
 // 375 = 5 * 1 + 7 * 10 + 3 * 100
 //       5 * 10^0 + 7 * 10^1 + 3 * 10^2 
 
@@ -134,10 +225,16 @@ function bin_subtr (a,b) {
 // const c = "1111011"
 // console.log(bin_to_int(c))
 
-const a = int_to_bin(425)
-const b = int_to_bin(491)
-const bin = (bin_subtr(a,b))
-console.log(bin_to_signint(bin))
+// const a = int_to_bin(425)
+// const b = int_to_bin(491)
+// const bin = (bin_subtr(a,b))
+// console.log(bin_to_signint(bin))
+// console.log(bin_to_int("1"))
+
+// const q = "101"
+// const w = "01"
+
+// console.log(divide(q,w))
 
 // console.log(bin_to_signint(bin))
 // console.log(sum(a,b))
@@ -194,3 +291,7 @@ console.log(bin_to_signint(bin))
 // manchester baby
 // HW вспомнить школьные алгоритмы деления в столбик, прочитать про аналог деления в столбик для двоичной системы
 // реализовать деление для двоичной системы
+
+// доделать to_binary
+// почитать книгу до 19 страницы по внутренней нумерации
+// регулярки - https://regexcrossword.com
