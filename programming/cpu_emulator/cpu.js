@@ -162,11 +162,12 @@ const operations = {
     "0111": "BRLT", //branch if ac < 0
     "1000": "ADD", //integer addition
     "1001": "SUB", //integer subtraction
-    "1010": "MUL", //integer multiplicatio1011 DIV integer division
+    "1010": "MUL", //integer multiplication
+    "1011": "DIV", //integer division
 }
 
 const ad_mode = {
-    "00": "", // direct
+    "00": "",  // direct
     "01": "=", // immediate
     "10": "$", // indexed
     "11": "@", // indirect
@@ -191,12 +192,21 @@ function to_mnemonic(num) {
 
 }
 
-function to_binary(num) {
-    let result = []
-    let regex = /\s*([A-Z]+)\s+([=$@]?)([0-9]+)/
+function getKeyByValue(obj, value) {
+    return Object.keys(obj).find(key => obj[key] === value);
+}
 
-    result = "".join(num.match(regex)[1] + " " + num.match(regex)[2] + num.match(regex)[3])
-    return result
+function to_binary(num) {
+    let regex = /\s*([A-Z]+)\s+([=$@]?)([0-9]+)/
+    let match = num.match(regex)
+
+    if (!match) return null;
+
+    let command = getKeyByValue(operations,`${match[1]}`)
+    let mode = getKeyByValue(ad_mode,`${match[2]}`)
+    let number = int_to_bin(`${match[3]}`).padStart(10, "0")
+
+    return command + mode + number
 
 }
 
@@ -204,9 +214,8 @@ const instruction = " ADD  =333"
 console.log(to_binary(instruction))
 
 
-
-// const binnum = "1000010100110101"
-// console.log(to_mnemonic(binnum))
+const binnum = "100001101001101"
+console.log(to_mnemonic(binnum))
 
 // spaces, command(upper), space, (ad_mode(3 symbols), num)
 
@@ -287,11 +296,11 @@ console.log(to_binary(instruction))
 // 10000001 
 
 // почитать:
-// Компьютер Сетунь - работал на троичной системе счисления
-// manchester baby
-// HW вспомнить школьные алгоритмы деления в столбик, прочитать про аналог деления в столбик для двоичной системы
-// реализовать деление для двоичной системы
+// Компьютер Сетунь - работал на троичной системе счисления --
+// manchester baby -- 
+// HW вспомнить школьные алгоритмы деления в столбик, прочитать про аналог деления в столбик для двоичной системы --
+// реализовать деление для двоичной системы --
 
-// доделать to_binary
+// доделать to_binary --
 // почитать книгу до 19 страницы по внутренней нумерации
-// регулярки - https://regexcrossword.com
+// регулярки - https://regexcrossword.com --
