@@ -197,6 +197,10 @@ function getKeyByValue(obj, value) {
 }
 
 function to_binary(num) {
+    if (num.trim() === "HALT") {
+        return "0".repeat(cell_size)
+    }
+
     let regex = /\s*([A-Z]+)\s+([=$@]?)([0-9]+)/
     let match = num.match(regex)
 
@@ -210,12 +214,128 @@ function to_binary(num) {
 
 }
 
-const instruction = " ADD  =333"
-console.log(to_binary(instruction))
+const address_size = 10
+const cell_size = 16
+const cell_num = 2 ** address_size
+
+function create_memory(cell_num, cell_size) {
+    return Array(cell_num).fill("0".repeat(cell_size))
+}
+
+function execute(instruction) {
+    let PC = "0".repeat(10)
+    let MAR = "0".repeat(10)
+    let MBR = "0".repeat(cell_size)
+    let IR = "0".repeat(cell_size)
+    let AC = "0".repeat(cell_size)
+
+    let memory = create_memory(cell_num, cell_size)
+
+    memory[500] = to_binary("LOAD =5")
+    memory[501] = to_binary("ADD =3")
+    memory[502] = to_binary("SUB =2")
+    memory[503] = to_binary("HALT")
+
+    PC = int_to_bin(500).padStart(10, "0")
+
+    while (true) {
+        // fetch:
+        MAR = PC
+        MBR = memory[bin_to_int(MAR)]
+        IR = MBR
+
+        // effective addressing:
+        let OP = IR.slice(0,4)
+        let MODE = IR.slice(4,6)
+        let ADDR = IR.slice(6,16)
+
+        if (MODE == "00") {
+            MAR = ADDR
+        }
+        else if (MODE == "01") {
+            MAR = ADDR
+            MBR = MAR.padStart(cell_size, "0")
+        }
+
+        // update PC
+        PC = sum(PC, "1".padStart(10, "0"))
+
+        // execute
+        if (OP == "0000") { // HALT
+            break
+        }
+        if (OP == "0001") { // LOAD
+            if (MODE != "01") {
+                MBR = memory[bin_to_int(MAR)]
+            }
+            AC = MBR
+        } 
+        if (OP == "0010") { // STORE
+            MBR = AC
+            memory[bin_to_int(MAR)] = MBR
+        }
+        if (OP == "0100") { // BR
+            PC = MAR
+        }
+        if (OP == "0101") { // BREQ
+            if (AC == "0".repeat(cell_size)) {
+                PC = MAR
+            }
+        }
+        if (OP == "0110") { // BRGE
+            if (AC[0] == "0") {
+                PC = MAR
+            }
+        }
+        if (OP == "0111") { // BRLT
+            if (AC[0] == "1") {
+                PC = MAR
+            }
+        }
+        if (OP == "1000") { // ADD
+            if (MODE != "01") {
+                MBR = memory[bin_to_int(MAR)]
+            }
+            AC = sum(AC, MBR)
+        }
+        if (OP == "1001") { // SUB
+            if (MODE != "01") {
+                MBR = memory[bin_to_int(MAR)]
+            }
+            AC = bin_subtr(AC, MBR)
+        }
+        if (OP == "1010") { // MUL
+            if (MODE != "01") {
+                MBR = memory[bin_to_int(MAR)]
+            }
+            AC = multiply(AC, MBR)
+        }
+        if (OP == "1011") { // DIV
+            if (MODE != "01") {
+                MBR = memory[bin_to_int(MAR)]
+            }
+            AC = divide(AC, MBR).result
+        }
+
+        console.log({
+            instruction: to_mnemonic(IR),
+            PC: bin_to_int(PC),
+            MAR: bin_to_int(MAR),
+            MBR: bin_to_int(MBR),
+            AC: bin_to_int(AC)
+        })
+
+    }
+}
+
+// console.log(create_memory(cell_num, cell_size))
+execute()
+// const instruction = " ADD  =333"
+// console.log(to_binary(instruction))
 
 
-const binnum = "100001101001101"
-console.log(to_mnemonic(binnum))
+// const binnum = "100001101001101"
+// console.log(to_mnemonic(binnum))
 
 // spaces, command(upper), space, (ad_mode(3 symbols), num)
 
@@ -302,5 +422,20 @@ console.log(to_mnemonic(binnum))
 // реализовать деление для двоичной системы --
 
 // доделать to_binary --
-// почитать книгу до 19 страницы по внутренней нумерации
+// почитать книгу до 19 страницы по внутренней нумерации --
 // регулярки - https://regexcrossword.com --
+
+// До появления электронных компьютеров computer был профессией.
+// Во время Второй мировой войны женщины-вычислители
+// выполняли сложные математические расчеты.
+//
+// Фейнман описывает, как Стэнли Фрэнкел организовал
+// вычислительную систему из машин IBM, а до их доставки
+// программу отлаживали на людях, каждый из которых
+// выполнял отдельную арифметическую операцию.
+//
+// Идея разделения памяти и процессора появилась
+// еще у Чарльза Бэббиджа в 1830-х годах.
+//
+// Почитать: Human Computers, Stanley Frankel,
+// Analytical Engine, ENIAC, EDVAC, Manchester Baby.
