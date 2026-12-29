@@ -1,8 +1,33 @@
 // cpu-emulator / low-level
 
-// for (let i = 0; i < 10; i ++){
-//     console.log("Hello world")
-// }
+const address_size = 10
+const cell_size = 16
+const cell_num = 2 ** address_size
+
+// 16 bit = 4 bit operation; 2 bit address mode; 10 number
+
+const operations = {
+    "0000": "HALT",  //halt execution
+    "0001": "LOAD",  //load from memory
+    "0010": "STORE", //store to memory
+    "0011": "CALL",  //branch to procedure
+    "0100": "BR",    //unconditional branch
+    "0101": "BREQ",  //branch if ac = 0
+    "0110": "BRGE",  //branch if ac ⩾ 0
+    "0111": "BRLT",  //branch if ac < 0
+    "1000": "ADD",   //integer addition
+    "1001": "SUB",   //integer subtraction
+    "1010": "MUL",   //integer multiplication
+    "1011": "DIV",   //integer division
+}
+
+const ad_mode = {
+    "00": "",  // direct
+    "01": "=", // immediate
+    "10": "$", // indexed
+    "11": "@", // indirect
+}
+
 
 function factorial (num) {
     let result = 1
@@ -15,11 +40,8 @@ function factorial (num) {
 num = 5
 console.log(factorial(num))
 
-nums = [1,2,3,4]
-
 function sorted (nums) {
     for (let i = 0; i < nums.length; i++) {
-        // console.log(nums[i],nums[i+1])
         if (nums[i] > nums[i+1]) {
             return false
         }
@@ -27,13 +49,14 @@ function sorted (nums) {
     return true
 }
 
+nums = [1,2,3,4]
 console.log(sorted(nums))
-
 
 function sum (a,b) {
     let result = ""
     let carry = 0
     console.assert(a.length == b.length, "a len not equal to b len")
+
     for (let i = a.length-1; i >= 0; i --) {
         let bitA = Number(a[i])
         let bitB = Number(b[i])
@@ -51,10 +74,7 @@ function sum (a,b) {
             carry = 0
             result = "0" + result
         }
-        // console.log({ i, bitA, bitB, total, carry, result })
-
     }
-
     return result
 }
 
@@ -103,7 +123,6 @@ function divide (a,b) {
     return {result, remainder}
 }
 
-
 function bin_to_int (num) {
     let pow = 0
     let result = 0
@@ -121,25 +140,32 @@ function bin_to_signint (num) {
 
     let mod = twos_complement(num)
     let result = bin_to_int(mod)
-    return -result
 
+    return -result
 }
 
-function int_to_bin (num) {
+function extend(num, size) {
+    if (num.length < size) {
+        return num.padStart(size, "0")
+    }
+    else if (num.length > size) {
+        console.log("Error: length is more than size");
+        process.exit(1); 
+    }
+}
+
+function int_to_bin (num, size) {
     let result = ""
     
     while (num != 0) {
         result = (num % 2) + result
         num = Math.trunc(num / 2)
     }
-    
-    return result
-    
+    return extend(result, size)
 }
 
 function twos_complement(num) {
     let sub = [...num].map((item) => item == "0" ? "1" : "0").join('')
-
     let one = "0".repeat(sub.length - 1) + "1"
 
     return sum(sub, one)
@@ -149,35 +175,10 @@ function bin_subtr (a,b) {
     return sum(a,twos_complement(b))
 }
 
-// 16 bit = 4 bit operation; 2 bit address mode; 10 number
-
-const operations = {
-    "0000": "HALT", //halt execution
-    "0001": "LOAD", //load from memory
-    "0010": "STORE", //store to memory
-    "0011": "CALL", //branch to procedure
-    "0100": "BR", //unconditional branch
-    "0101": "BREQ", //branch if ac = 0
-    "0110": "BRGE", //branch if ac ⩾ 0
-    "0111": "BRLT", //branch if ac < 0
-    "1000": "ADD", //integer addition
-    "1001": "SUB", //integer subtraction
-    "1010": "MUL", //integer multiplication
-    "1011": "DIV", //integer division
-}
-
-const ad_mode = {
-    "00": "",  // direct
-    "01": "=", // immediate
-    "10": "$", // indexed
-    "11": "@", // indirect
-}
-
 function to_mnemonic(num) {
     let command = num.slice(0,4)
     let mode = num.slice(4,6)
     let number = num.slice(6,17)
-
     let result = ""
 
     if (command in operations) {
@@ -192,6 +193,7 @@ function to_mnemonic(num) {
 
 }
 
+// Look up the bit pattern for a mnemonic or addressing mode, e.g. "ADD" → "1000".
 function getKeyByValue(obj, value) {
     return Object.keys(obj).find(key => obj[key] === value);
 }
@@ -208,35 +210,40 @@ function to_binary(num) {
 
     let command = getKeyByValue(operations,`${match[1]}`)
     let mode = getKeyByValue(ad_mode,`${match[2]}`)
-    let number = int_to_bin(`${match[3]}`).padStart(10, "0")
+    let number = int_to_bin(`${match[3]}`, 10)
 
     return command + mode + number
 
 }
 
-const address_size = 10
-const cell_size = 16
-const cell_num = 2 ** address_size
-
 function create_memory(cell_num, cell_size) {
     return Array(cell_num).fill("0".repeat(cell_size))
 }
 
-function execute(instruction) {
+function print_memory(memory, start, end) {
+    let piece = memory.slice(start, end)
+
+    for (let i = 0; i < piece.length; i++) {
+        console.log("addr: " + (start + i) + " " + "bin: " + piece[i] + " " + "int: " + bin_to_int(piece[i]) + " " + "mnemonic: " + to_mnemonic(piece[i]))
+    }
+}
+
+function execute() {
     let PC = "0".repeat(10)
     let MAR = "0".repeat(10)
     let MBR = "0".repeat(cell_size)
     let IR = "0".repeat(cell_size)
     let AC = "0".repeat(cell_size)
-
     let memory = create_memory(cell_num, cell_size)
 
-    memory[500] = to_binary("LOAD =5")
-    memory[501] = to_binary("ADD =3")
-    memory[502] = to_binary("SUB =2")
-    memory[503] = to_binary("HALT")
+    memory[0] = to_binary("LOAD @50")
+    memory[1] = to_binary("HALT")
+    memory[2] = to_binary("HALT")
+    memory[3] = to_binary("HALT")
+    memory[4] = int_to_bin(60, 16)
+    memory[5] = int_to_bin(121, 16)
 
-    PC = int_to_bin(500).padStart(10, "0")
+    print_memory(memory, 0, 6)
 
     while (true) {
         // fetch:
@@ -249,68 +256,87 @@ function execute(instruction) {
         let MODE = IR.slice(4,6)
         let ADDR = IR.slice(6,16)
 
+        // direct
         if (MODE == "00") {
             MAR = ADDR
         }
+        // immediate
         else if (MODE == "01") {
             MAR = ADDR
             MBR = MAR.padStart(cell_size, "0")
+        }
+        // indirect
+        else if (MODE == "11") {
+            MAR = ADDR
+            MBR = memory[bin_to_int(MAR)]
+            MAR = MBR.slice(6,16)
         }
 
         // update PC
         PC = sum(PC, "1".padStart(10, "0"))
 
         // execute
-        if (OP == "0000") { // HALT
+        // HALT
+        if (OP == "0000") { 
             break
         }
-        if (OP == "0001") { // LOAD
+        // LOAD
+        if (OP == "0001") { 
             if (MODE != "01") {
                 MBR = memory[bin_to_int(MAR)]
             }
             AC = MBR
-        } 
-        if (OP == "0010") { // STORE
+        }
+        // STORE
+        if (OP == "0010") { 
             MBR = AC
             memory[bin_to_int(MAR)] = MBR
         }
-        if (OP == "0100") { // BR
+        // BR
+        if (OP == "0100") { 
             PC = MAR
         }
-        if (OP == "0101") { // BREQ
+        // BREQ
+        if (OP == "0101") { 
             if (AC == "0".repeat(cell_size)) {
                 PC = MAR
             }
         }
-        if (OP == "0110") { // BRGE
+        // BRGE
+        if (OP == "0110") { 
             if (AC[0] == "0") {
                 PC = MAR
             }
         }
-        if (OP == "0111") { // BRLT
+        // BRLT
+        if (OP == "0111") { 
             if (AC[0] == "1") {
                 PC = MAR
             }
         }
-        if (OP == "1000") { // ADD
+        // ADD
+        if (OP == "1000") { 
             if (MODE != "01") {
                 MBR = memory[bin_to_int(MAR)]
             }
             AC = sum(AC, MBR)
         }
-        if (OP == "1001") { // SUB
+        // SUB
+        if (OP == "1001") { 
             if (MODE != "01") {
                 MBR = memory[bin_to_int(MAR)]
             }
             AC = bin_subtr(AC, MBR)
         }
-        if (OP == "1010") { // MUL
+        // MUL
+        if (OP == "1010") { 
             if (MODE != "01") {
                 MBR = memory[bin_to_int(MAR)]
             }
             AC = multiply(AC, MBR)
         }
-        if (OP == "1011") { // DIV
+        // DIV
+        if (OP == "1011") { 
             if (MODE != "01") {
                 MBR = memory[bin_to_int(MAR)]
             }
@@ -328,17 +354,7 @@ function execute(instruction) {
     }
 }
 
-// console.log(create_memory(cell_num, cell_size))
 execute()
-// const instruction = " ADD  =333"
-// console.log(to_binary(instruction))
-
-
-// const binnum = "100001101001101"
-// console.log(to_mnemonic(binnum))
-
-// spaces, command(upper), space, (ad_mode(3 symbols), num)
-
 
 
 // 375 = 5 * 1 + 7 * 10 + 3 * 100
@@ -439,3 +455,11 @@ execute()
 //
 // Почитать: Human Computers, Stanley Frankel,
 // Analytical Engine, ENIAC, EDVAC, Manchester Baby.
+
+// HW - при печати памяти, также печатать адрес ячеек -- 
+// сделать программу на этом процессоре, которая считает от 10 до 0 в обратном порядке 
+// на основе этого сделать факториал
+
+// program
+// HALT
+// data
