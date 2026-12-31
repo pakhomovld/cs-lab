@@ -89,11 +89,11 @@ function multiply (a,b) {
             } else {
                 row = "0".repeat(sum_rows.length - row.length) + row
             }
-            console.log(row, sum_rows)
+            //console.log(row, sum_rows)
             sum_rows = sum(row,sum_rows)
         }
     }
-    return sum_rows
+    return sum_rows.slice(-cell_size).padStart(cell_size, "0")
 }
 
 function divide (a,b) {
@@ -236,14 +236,21 @@ function execute() {
     let AC = "0".repeat(cell_size)
     let memory = create_memory(cell_num, cell_size)
 
-    memory[0] = to_binary("LOAD @50")
-    memory[1] = to_binary("HALT")
-    memory[2] = to_binary("HALT")
-    memory[3] = to_binary("HALT")
-    memory[4] = int_to_bin(60, 16)
-    memory[5] = int_to_bin(121, 16)
+    memory[0] = to_binary("LOAD =8")
+    memory[1] = to_binary("STORE 12")
+    memory[2] = to_binary("SUB =1")
+    memory[3] = to_binary("BREQ 9")
+    memory[4] = to_binary("STORE 11")
+    memory[5] = to_binary("MUL 12")
+    memory[6] = to_binary("STORE 12")
+    memory[7] = to_binary("LOAD 11")
+    memory[8] = to_binary("BRGE 2")
+    memory[9] = to_binary("HALT")
+    memory[10] = to_binary("HALT")
+    memory[11] = to_binary("HALT")  // between
+    memory[12] = to_binary("HALT") // result
 
-    print_memory(memory, 0, 6)
+    print_memory(memory, 0, 13)
 
     while (true) {
         // fetch:
