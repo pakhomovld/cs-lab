@@ -164,6 +164,11 @@ function int_to_bin (num, size) {
     return extend(result, size)
 }
 
+function increment (num) {
+    let one = "0".repeat(num.length - 1) + "1"
+    return sum(num, one)
+}
+
 function twos_complement(num) {
     let sub = [...num].map((item) => item == "0" ? "1" : "0").join('')
     let one = "0".repeat(sub.length - 1) + "1"
@@ -236,23 +241,37 @@ function execute() {
     let AC = "0".repeat(cell_size)
     let memory = create_memory(cell_num, cell_size)
 
-    memory[0] = to_binary("LOAD =8")
-    memory[1] = to_binary("STORE 12")
-    memory[2] = to_binary("SUB =1")
-    memory[3] = to_binary("BREQ 9")
-    memory[4] = to_binary("STORE 11")
-    memory[5] = to_binary("MUL 12")
-    memory[6] = to_binary("STORE 12")
-    memory[7] = to_binary("LOAD 11")
-    memory[8] = to_binary("BRGE 2")
-    memory[9] = to_binary("HALT")
-    memory[10] = to_binary("HALT")
-    memory[11] = to_binary("HALT")  // between
-    memory[12] = to_binary("HALT") // result
+    // memory[0] = to_binary("LOAD =10")
+    // memory[1] = to_binary("SUB =1")
+    // memory[2] = to_binary("BREQ 4")
+    // memory[3] = to_binary("BR 1")
+    // memory[4] = to_binary("HALT")
 
-    print_memory(memory, 0, 13)
+    memory[0]  = to_binary("LOAD =5")
+    memory[1]  = to_binary("CALL 14")
+    memory[2]  = to_binary("SUB =10")
+    memory[3]  = to_binary("HALT")
+    memory[14] = "0".repeat(cell_size)
+    memory[15] = to_binary("LOAD =5")
+    memory[16] = to_binary("STORE 28")
+    memory[17] = to_binary("SUB =1")
+    memory[18] = to_binary("BREQ 24")
+    memory[19] = to_binary("STORE 27")
+    memory[20] = to_binary("MUL 28")
+    memory[21] = to_binary("STORE 28")
+    memory[22] = to_binary("LOAD 27")
+    memory[23] = to_binary("BRGE 17")
+    memory[24] = to_binary("LOAD 28")
+    memory[25] = to_binary("BR @14")
+    memory[26] = to_binary("HALT")
+    memory[27] = "0".repeat(cell_size)  // between
+    memory[28] = "0".repeat(cell_size)  // result
 
-    while (true) {
+    print_memory(memory, 0, 28)
+
+    let exit = false
+
+    while (!exit) {
         // fetch:
         MAR = PC
         MBR = memory[bin_to_int(MAR)]
@@ -284,8 +303,8 @@ function execute() {
 
         // execute
         // HALT
-        if (OP == "0000") { 
-            break
+        if (OP == "0000") {
+            exit = true
         }
         // LOAD
         if (OP == "0001") { 
@@ -349,7 +368,14 @@ function execute() {
             }
             AC = divide(AC, MBR).result
         }
-
+        // CALL
+        if (OP == "0011") {
+            MBR = extend(PC, cell_size)
+            memory[bin_to_int(MAR)] = MBR
+            PC = MAR
+            PC = increment(PC)
+        }
+ 
         console.log({
             instruction: to_mnemonic(IR),
             PC: bin_to_int(PC),
@@ -464,9 +490,15 @@ execute()
 // Analytical Engine, ENIAC, EDVAC, Manchester Baby.
 
 // HW - при печати памяти, также печатать адрес ячеек -- 
-// сделать программу на этом процессоре, которая считает от 10 до 0 в обратном порядке 
-// на основе этого сделать факториал
+// сделать программу на этом процессоре, которая считает от 10 до 0 в обратном порядке --
+// на основе этого сделать факториал --
 
 // program
 // HALT
 // data
+
+// HW:
+// time of unix, Brian Kernigan
+// загрузить программу из файла - добавить команду "DATA <num>"
+// написать функцию вычисления чисел Фибоначчи AC -> AC (функция принимает индекс числа, возвращает это число)
+// стандартный способ реализации перевести на assembly
