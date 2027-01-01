@@ -5,7 +5,6 @@ Algorithms, data structures and coding interview preparation in Python.
 ## Resources
 
 - [LeetCode](https://leetcode.com/)
-- [Outtalent Genesis](https://outtalent.com/faq)
 
 ## Organization
 
